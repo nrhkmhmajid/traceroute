@@ -1,0 +1,40 @@
+import subprocess
+import re
+
+def traceroute(host):
+    print(f"\nMenjalankan traceroute ke {host}...\n")
+    
+    # Jalankan perintah traceroute di terminal
+    result = subprocess.run(["traceroute", host], stdout=subprocess.PIPE, text=True)
+    output = result.stdout.splitlines()
+    
+    # Cetak hasil traceroute
+    for line in output:
+        print(line)
+    
+    print("\nAnalisis Kemacetan Jaringan:")
+    print("----------------------------------------------------")
+    
+    # Analisis waktu (delay) pada tiap hop
+    for line in output:
+        # Ambil angka delay dengan regex (misalnya: 42.263 ms)
+        delays = re.findall(r"(\d+\.\d+)\s*ms", line)
+        if delays:
+            delays = list(map(float, delays))
+            avg_delay = sum(delays) / len(delays)
+            
+            # Tentukan kategori kemacetan
+            if avg_delay < 50:
+                status = "Normal"
+            elif 50 <= avg_delay < 100:
+                status = "Sedang"
+            else:
+                status = "Tinggi"
+            
+            print(f"{line[:50]}...  ➜  Delay rata-rata: {avg_delay:.2f} ms  |  Status: {status}")
+    print("----------------------------------------------------")
+    print("Analisis selesai.\n")
+
+if __name__ == "__main__":
+    host = input("Masukkan nama domain atau IP tujuan (contoh: www.cisco.com): ")
+    traceroute(host)
